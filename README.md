@@ -1,5 +1,31 @@
 # Solvians Java Case Study
 
+## Running the feed
+
+Pass two positive integers to `App`, such as `2 10` for two workers and ten
+updates in total. If either value is invalid or the argument count differs from
+two, the app prompts for both values. It exits if input ends before both are supplied.
+
+Run `mvn clean test` from the project directory, then run
+`java -cp target/classes com.solvians.showcase.App 2 10`.
+
+### Input limits and rationale
+
+The original case study specifies no upper limits. I chose two safeguards for
+local runs and defined them in `Constants.java`.
+
+* **1 to 64 threads** limits the number of worker threads the JVM creates and
+  reduces the risk of exhausting native memory. The pool also uses no more
+  workers than there are updates.
+* **1 to 100,000 updates** limits the heap needed to hold all results before
+  printing. Submitting tasks in batches of 1,024 also limits the number of
+  pending tasks held in memory at once.
+
+Requests above either limit are rejected even when the inputs are valid
+positive integers. `App` prompts for replacement values. Tests that call
+`CertificateUpdateGenerator` directly will receive an `IllegalArgumentException`
+before the generator creates a thread pool.
+
 ## Introduction – Feed Generator
 
 Our core business is to create financial websites for some of the top-tier financial institutions in the world. Those pages display information about financial products or so-called “certificates”, sourcing from numerous data feeds in our back-end system.
@@ -47,3 +73,12 @@ E = 14	J = 19	O = 24	T = 29	Y = 34
   - Finally, collect and print the lines of generated certificate updates
 
 We will run our own tests on your code so bear that in mind when designing classes
+
+## Starter API compatibility
+
+I removed the starter's empty `App(String, String)` constructor because `App`
+holds no instance state. Its static `main` method validates the inputs and passes
+them directly to `CertificateUpdateGenerator`.
+
+External tests that call `new App("2", "10")` will no longer compile. To run
+the same inputs through the application, use `App.main(new String[]{"2", "10"})`.
